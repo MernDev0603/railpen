@@ -1,0 +1,43 @@
+@model IEnumerable<RailpenTest.ViewModels.MemberListViewModel>
+@{
+    ViewData["Title"] = "Members";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1 class="h2 mb-0">Pension Members</h1>
+</div>
+
+<div class="card shadow-sm">
+    <div class="card-body p-0">
+        <table class="table table-hover mb-0">
+            <thead class="table-dark">
+                <tr>
+                    <th>Name</th>
+                    <th>Pension Ref</th>
+                    <th>Date of Birth</th>
+                    <th>Gender</th>
+                    <th>Target Retirement Age</th>
+                    <th>Retirement Date</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var member in Model)
+                {
+                    <tr>
+                        <td class="fw-semibold">@member.Name</td>
+                        <td><code>@member.PensionRef</code></td>
+                        <td>@member.DateOfBirth</td>
+                        <td>@(member.Gender == "M" ? "Male" : "Female")</td>
+                        <td>@member.TargetRetirementAge</td>
+                        <td>@member.RetirementDate</td>
+                        <td>
+                            <a asp-controller="Members" asp-action="Details" asp-route-id="@member.Id"
+                               class="btn btn-sm btn-outline-primary">View Details</a>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

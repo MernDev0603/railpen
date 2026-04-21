@@ -1,0 +1,68 @@
+@model RailpenTest.ViewModels.ReassignViewModel
+@{
+    ViewData["Title"] = "Reassign Units";
+}
+
+<div class="mb-4">
+    <a asp-controller="Members" asp-action="Details" asp-route-id="@Model.MemberId"
+       class="btn btn-outline-secondary btn-sm mb-3">
+        &larr; Back to @Model.MemberName
+    </a>
+    <h1 class="h2">Reassign Pension Units</h1>
+    <p class="text-muted">Member: <strong>@Model.MemberName</strong></p>
+</div>
+
+<div class="row justify-content-center">
+    <div class="col-md-7">
+        <div class="card shadow-sm">
+            <div class="card-header bg-dark text-white fw-semibold">Unit Reassignment</div>
+            <div class="card-body">
+                <div class="mb-4 p-3 bg-light rounded border">
+                    <p class="mb-1 text-muted small">Source Fund</p>
+                    <p class="fw-semibold fs-5 mb-1">@Model.SourceFundName</p>
+                    <p class="mb-0">Available units: <strong>@Model.AvailableUnits.ToString("N4")</strong></p>
+                </div>
+
+                <form asp-controller="Funds" asp-action="Reassign" method="post">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" asp-for="AssignmentId" />
+                    <input type="hidden" asp-for="MemberId" />
+                    <input type="hidden" asp-for="AvailableUnits" />
+                    <input type="hidden" asp-for="SourceFundName" />
+                    <input type="hidden" asp-for="MemberName" />
+
+                    <div asp-validation-summary="All" class="alert alert-danger" role="alert"></div>
+
+                    <div class="mb-3">
+                        <label asp-for="UnitsToReassign" class="form-label fw-semibold"></label>
+                        <input asp-for="UnitsToReassign" class="form-control" type="number"
+                               step="0.0001" min="0.0001" max="@Model.AvailableUnits"
+                               placeholder="e.g. 1000.0000" />
+                        <span asp-validation-for="UnitsToReassign" class="text-danger small"></span>
+                        <div class="form-text">Maximum: @Model.AvailableUnits.ToString("N4") units</div>
+                    </div>
+
+                    <div class="mb-4">
+                        <label asp-for="TargetFundId" class="form-label fw-semibold"></label>
+                        <select asp-for="TargetFundId" asp-items="Model.AvailableFunds"
+                                class="form-select">
+                            <option value="">— Select a fund —</option>
+                        </select>
+                        <span asp-validation-for="TargetFundId" class="text-danger small"></span>
+                        <div class="form-text">Units bought = (Units sold × source price) ÷ target price, rounded to 4 decimal places.</div>
+                    </div>
+
+                    <div class="d-flex gap-2">
+                        <button type="submit" class="btn btn-warning fw-semibold">Confirm Reassignment</button>
+                        <a asp-controller="Members" asp-action="Details" asp-route-id="@Model.MemberId"
+                           class="btn btn-outline-secondary">Cancel</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+}
